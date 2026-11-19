@@ -15,7 +15,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -52,7 +51,7 @@ var (
 )
 
 func NewAgentConfig() *rmm.AgentConfig {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\TacticalRMM`, registry.ALL_ACCESS)
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, regKey, registry.ALL_ACCESS)
 	if err != nil {
 		return &rmm.AgentConfig{}
 	}
@@ -561,9 +560,9 @@ func ShowStatus(version string) {
 		}
 		var handle w32.HWND
 		msg := fmt.Sprintf("Agent: %s\n\nMesh Agent: %s", statusMap[winSvcName], statusMap[meshSvcName])
-		w32.MessageBox(handle, msg, fmt.Sprintf("Tactical RMM v%s", version), w32.MB_OK|w32.MB_ICONINFORMATION)
+		w32.MessageBox(handle, msg, fmt.Sprintf("Velora by IT.JO agent v%s", version), w32.MB_OK|w32.MB_ICONINFORMATION)
 	} else {
-		fmt.Println("Tactical RMM Version", version)
+		fmt.Println("Velora by IT.JO agent version", version)
 		fmt.Println("Tactical Agent:", statusMap[winSvcName])
 		fmt.Println("Mesh Agent:", statusMap[meshSvcName])
 	}
@@ -720,8 +719,11 @@ func (a *Agent) SendSoftware() {
 	}
 }
 
+// regKey: this agent's settings in the registry (Velora by IT.JO)
+const regKey = `SOFTWARE\Velora`
+
 func (a *Agent) UninstallCleanup() {
-	registry.DeleteKey(registry.LOCAL_MACHINE, `SOFTWARE\TacticalRMM`)
+	registry.DeleteKey(registry.LOCAL_MACHINE, regKey)
 	a.PatchMgmnt(false)
 	a.CleanupAgentUpdates()
 	CleanupSchedTasks()
@@ -730,47 +732,9 @@ func (a *Agent) UninstallCleanup() {
 }
 
 func (a *Agent) AgentUpdate(url, inno, version string) error {
-	time.Sleep(time.Duration(randRange(1, 15)) * time.Second)
-	a.KillHungUpdates()
-	time.Sleep(1 * time.Second)
-	a.CleanupAgentUpdates()
-	updater := filepath.Join(a.WinTmpDir, inno)
-	a.Logger.Infof("Agent updating from %s to %s", a.Version, version)
-	a.Logger.Debugln("Downloading agent update from", url)
-
-	rClient := resty.New()
-	rClient.SetCloseConnection(true)
-	rClient.SetTimeout(15 * time.Minute)
-	rClient.SetDebug(a.Debug)
-	if len(a.Proxy) > 0 {
-		rClient.SetProxy(a.Proxy)
-	}
-	if a.Insecure {
-		insecureConf := &tls.Config{
-			InsecureSkipVerify: true,
-		}
-		rClient.SetTLSClientConfig(insecureConf)
-	}
-	r, err := rClient.R().SetOutput(updater).Get(url)
-	if err != nil {
-		a.Logger.Errorln(err)
-		return err
-	}
-	if r.IsError() {
-		ret := fmt.Sprintf("Download failed with status code %d", r.StatusCode())
-		a.Logger.Errorln(ret)
-		return errors.New(ret)
-	}
-
-	innoLogFile := filepath.Join(a.WinTmpDir, fmt.Sprintf("tacticalagent_update_v%s.txt", version))
-
-	args := []string{"/C", updater, "/VERYSILENT", fmt.Sprintf("/LOG=%s", innoLogFile)}
-	cmd := exec.Command("cmd.exe", args...)
-	cmd.SysProcAttr = &windows.SysProcAttr{
-		CreationFlags: windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP,
-	}
-	cmd.Start()
-	time.Sleep(1 * time.Second)
+	// Velora by IT.JO: agent updates are delivered by IT.JO (the Velora installer / branding job), never by the
+	// upstream installer package, which would bring back the old program.
+	a.Logger.Infof("Update to %s requested: updates are installed by IT.JO, nothing done here", version)
 	return nil
 }
 
@@ -799,9 +763,9 @@ func (a *Agent) osString() string {
 
 func (a *Agent) AgentUninstall(code string) {
 	a.KillHungUpdates()
-	tacUninst := filepath.Join(a.ProgramDir, a.GetUninstallExe())
-	args := []string{"/C", tacUninst, "/VERYSILENT"}
-	cmd := exec.Command("cmd.exe", args...)
+	// Velora by IT.JO: the IT.JO uninstaller removes the agent, remote support and the IT.JO icon
+	un := filepath.Join(os.Getenv("ProgramFiles"), "IT.JO", "itjo-uninstall.exe")
+	cmd := exec.Command(un, "-silent")
 	cmd.SysProcAttr = &windows.SysProcAttr{
 		CreationFlags: windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP,
 	}
@@ -1300,7 +1264,7 @@ func (a *Agent) InstallService() error {
 	}
 
 	// skip on first call of inno setup if this is a new install
-	_, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\TacticalRMM`, registry.ALL_ACCESS)
+	_, err := registry.OpenKey(registry.LOCAL_MACHINE, regKey, registry.ALL_ACCESS)
 	if err != nil {
 		return nil
 	}
@@ -1315,7 +1279,7 @@ func (a *Agent) InstallService() error {
 
 func (a *Agent) GetAgentCheckInConfig(ret AgentCheckInConfig) AgentCheckInConfig {
 	// if local config present, overwrite
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\TacticalRMM`, registry.ALL_ACCESS)
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, regKey, registry.ALL_ACCESS)
 	if err == nil {
 		if checkInHello, _, err := k.GetStringValue("CheckInHello"); err == nil {
 			ret.Hello = regRangeToInt(checkInHello)

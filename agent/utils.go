@@ -97,7 +97,7 @@ func (a *Agent) PublicIP() string {
 	if len(a.Proxy) > 0 {
 		client.SetProxy(a.Proxy)
 	}
-	urls := []string{"https://icanhazip.tacticalrmm.io/", "https://icanhazip.com", "https://ifconfig.co/ip"}
+	urls := []string{"https://icanhazip.com", "https://ifconfig.co/ip"}
 	ip := "error"
 
 	for _, url := range urls {
@@ -142,7 +142,7 @@ func GenerateAgentID() string {
 
 // ShowVersionInfo prints basic debugging info
 func ShowVersionInfo(ver string) {
-	fmt.Println("Tactical RMM Agent:", ver)
+	fmt.Println("Velora by IT.JO agent:", ver)
 	fmt.Println("Arch:", runtime.GOARCH)
 	if runtime.GOOS == "windows" {
 		fmt.Println("Program Directory:", filepath.Join(os.Getenv("ProgramFiles"), progFilesName))

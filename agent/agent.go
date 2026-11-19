@@ -102,9 +102,9 @@ type Agent struct {
 }
 
 const (
-	progFilesName        = "TacticalAgent"
-	winExeName           = "tacticalrmm.exe"
-	winSvcName           = "tacticalrmm"
+	progFilesName        = "Velora Agent"
+	winExeName           = "velora-agent.exe"
+	winSvcName           = "VeloraAgent"
 	meshSvcName          = "mesh agent"
 	etcConfig            = "/etc/tacticalagent"
 	nixAgentDir          = "/opt/tacticalagent"
@@ -118,7 +118,7 @@ const (
 	defaultMacMeshSvcDir = "/usr/local/mesh_services"
 )
 
-var defaultWinTmpDir = filepath.Join(os.Getenv("PROGRAMDATA"), "TacticalRMM")
+var defaultWinTmpDir = filepath.Join(os.Getenv("PROGRAMDATA"), "Velora Agent")
 var winMeshDir = filepath.Join(os.Getenv("PROGRAMFILES"), "Mesh Agent")
 var natsCheckin = []string{"agent-hello", "agent-agentinfo", "agent-disks", "agent-winsvc", "agent-publicip", "agent-wmi"}
 var limitNatsData = []string{"agent-winsvc", "agent-wmi"}
@@ -244,9 +244,9 @@ func New(logger *logrus.Logger, version string) *Agent {
 	svcConf := &service.Config{
 		Executable:  exe,
 		Name:        winSvcName,
-		DisplayName: "TacticalRMM Agent Service",
+		DisplayName: "Velora by IT.JO Agent",
 		Arguments:   []string{"-m", "svc"},
-		Description: "TacticalRMM Agent Service",
+		Description: "Velora by IT.JO - remote monitoring and management agent",
 		Option: service.KeyValue{
 			"StartType":              "automatic",
 			"OnFailure":              "restart",
