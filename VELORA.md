@@ -20,6 +20,8 @@ Modifications (c) 2026 IT.JO, used by IT.JO to manage its own and its customers'
 - Agent self-update through the upstream installer package is disabled; IT.JO delivers updates.
 - Uninstall runs the IT.JO uninstaller (`C:\Program Files\IT.JO\itjo-uninstall.exe -silent`).
 - The public IP lookup no longer uses icanhazip.tacticalrmm.io.
+- PowerShell scripts are called as `-Command "& '<file>'"` (VELORA-PSQUOTE, 2026-11-29): the data folder name has a space,
+  and the upstream call passed the bare path, so every Script Manager PowerShell script failed.
 - File details and icon of the Windows program (versioninfo.json, build/itjo.ico).
 
 Linux and macOS builds are unchanged.

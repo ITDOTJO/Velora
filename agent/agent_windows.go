@@ -152,7 +152,8 @@ func (a *Agent) RunScript(code string, shell string, args []string, timeout int,
 	switch shell {
 	case "powershell":
 		exe = getPowershellExe()
-		cmdArgs = []string{"-NonInteractive", "-NoProfile", "-ExecutionPolicy", "Bypass", tmpfn.Name()}
+		// VELORA-PSQUOTE: the data folder has a space ("Velora Agent"), so call the file with & and quotes
+		cmdArgs = []string{"-NonInteractive", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "& '" + strings.ReplaceAll(tmpfn.Name(), "'", "''") + "'"}
 	case "python":
 		exe = a.PyBin
 		cmdArgs = []string{tmpfn.Name()}
