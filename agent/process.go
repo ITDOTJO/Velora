@@ -74,7 +74,7 @@ func (a *Agent) KillHungUpdates() {
 			KillProc(int32(p.PID))
 		}
 
-		if strings.Contains(p.Exe, "tacticalagent-v") {
+		if strings.Contains(p.Exe, "tacticalagent-v") || strings.Contains(p.Exe, "velora-agent-v") {
 			a.Logger.Debugln("killing process", p.Exe)
 			KillProc(int32(p.PID))
 		}

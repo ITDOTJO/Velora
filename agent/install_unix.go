@@ -67,12 +67,18 @@ func (a *Agent) checkExistingAndRemove(silent bool) {
 			time.Sleep(1 * time.Second)
 		}
 
-		if trmm.FileExists(macPlistPath) {
-			a.Logger.Infoln("Existing tacticalagent plist found, attempting to remove...")
-			opts := a.NewCMDOpts()
-			opts.Command = fmt.Sprintf("launchctl bootout system %s", macPlistPath)
-			a.CmdV2(opts)
+		for _, pl := range []string{macPlistPath, "/Library/LaunchDaemons/tacticalagent.plist"} {
+			if trmm.FileExists(pl) {
+				a.Logger.Infoln("Existing agent service found, attempting to remove...")
+				opts := a.NewCMDOpts()
+				opts.Command = fmt.Sprintf("launchctl bootout system %s", pl)
+				a.CmdV2(opts)
+				os.Remove(pl)
+			}
 		}
+		os.RemoveAll("/opt/tacticalmesh")
+		os.Remove(oldEtcConfig)
+		os.RemoveAll("/opt/tacticalagent")
 
 		os.RemoveAll(defaultMacMeshSvcDir)
 		os.RemoveAll(nixMeshDir)

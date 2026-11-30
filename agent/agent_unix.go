@@ -139,11 +139,15 @@ func (a *Agent) osString() string {
 }
 
 func NewAgentConfig() *rmm.AgentConfig {
-	viper.SetConfigName("tacticalagent")
+	viper.SetConfigName("velora-agent")
 	viper.SetConfigType("json")
 	viper.AddConfigPath("/etc/")
 	viper.AddConfigPath(".")
 	err := viper.ReadInConfig()
+	if err != nil { // VELORA-NIX: agent not switched over yet
+		viper.SetConfigName("tacticalagent")
+		err = viper.ReadInConfig()
+	}
 
 	if err != nil {
 		return &rmm.AgentConfig{}
@@ -359,9 +363,9 @@ func (a *Agent) AgentUpdate(url, inno, version string) error {
 	opts.Detached = true
 	switch runtime.GOOS {
 	case "linux":
-		opts.Command = "systemctl restart tacticalagent.service"
+		opts.Command = "systemctl restart velora-agent.service || systemctl restart tacticalagent.service"
 	case "darwin":
-		opts.Command = "launchctl kickstart -k system/tacticalagent"
+		opts.Command = "launchctl kickstart -k system/jo.it.velora-agent || launchctl kickstart -k system/tacticalagent"
 	default:
 		return nil
 	}

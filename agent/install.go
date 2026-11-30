@@ -278,7 +278,7 @@ func (a *Agent) Install(i *Installer) {
 		<string>%s</string>
 
 		<key>ServiceDescription</key>
-        <string>TacticalAgent Service</string>
+        <string>Velora Agent by IT.JO</string>
 
 		<key>ProgramArguments</key>
 		<array>

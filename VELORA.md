@@ -24,7 +24,22 @@ Modifications (c) 2026 IT.JO, used by IT.JO to manage its own and its customers'
   and the upstream call passed the bare path, so every Script Manager PowerShell script failed.
 - File details and icon of the Windows program (versioninfo.json, build/itjo.ico).
 
-Linux and macOS builds are unchanged.
+## Changes (Linux and macOS, 2026-11-30)
+
+- Linux: program `/usr/local/bin/velora-agent`, service `velora-agent.service` ("Velora Agent by IT.JO"),
+  settings `/etc/velora-agent`, data folder `/opt/velora-agent`, remote access in `/opt/velora-remote`,
+  log `/var/log/velora-agent.log`.
+- macOS: program `/opt/velora-agent/velora-agent`, LaunchDaemon `jo.it.velora-agent`
+  (`/Library/LaunchDaemons/jo.it.velora-agent.plist`), settings `/etc/velora-agent`.
+- Agents installed under the old names keep working: the settings file `/etc/tacticalagent` and the
+  remote-access program in `/opt/tacticalmesh` are still read when the new ones are missing, and the
+  self-restart falls back to the old service name.
+
+## Build (Linux and macOS)
+
+    for t in linux/amd64 linux/386 linux/arm linux/arm64 darwin/amd64 darwin/arm64; do
+      CGO_ENABLED=0 GOOS=${t%/*} GOARCH=${t#*/} GOARM=7 go build -trimpath -ldflags "-s -w" -o velora-agent-v2.12.0-${t%/*}-${t#*/} .
+    done
 
 ## Build (Windows)
 

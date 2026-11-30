@@ -102,19 +102,22 @@ type Agent struct {
 }
 
 const (
-	progFilesName        = "Velora Agent"
-	winExeName           = "velora-agent.exe"
-	winSvcName           = "VeloraAgent"
-	meshSvcName          = "mesh agent"
-	etcConfig            = "/etc/tacticalagent"
-	nixAgentDir          = "/opt/tacticalagent"
-	nixMeshDir           = "/opt/tacticalmesh"
-	nixAgentBin          = nixAgentDir + "/tacticalagent"
-	nixAgentBinDir       = nixAgentDir + "/bin"
-	nixAgentEtcDir       = nixAgentDir + "/etc"
-	nixMeshAgentBin      = nixMeshDir + "/meshagent"
-	macPlistPath         = "/Library/LaunchDaemons/tacticalagent.plist"
-	macPlistName         = "tacticalagent"
+	progFilesName   = "Velora Agent"
+	winExeName      = "velora-agent.exe"
+	winSvcName      = "VeloraAgent"
+	meshSvcName     = "mesh agent"
+	etcConfig       = "/etc/velora-agent"
+	nixAgentDir     = "/opt/velora-agent"
+	nixMeshDir      = "/opt/velora-remote"
+	nixAgentBin     = nixAgentDir + "/velora-agent"
+	nixAgentBinDir  = nixAgentDir + "/bin"
+	nixAgentEtcDir  = nixAgentDir + "/etc"
+	nixMeshAgentBin = nixMeshDir + "/meshagent"
+	macPlistPath    = "/Library/LaunchDaemons/jo.it.velora-agent.plist"
+	macPlistName    = "jo.it.velora-agent"
+	// names used before the Velora switch-over (VELORA-NIX), still read as a fallback
+	oldEtcConfig         = "/etc/tacticalagent"
+	oldNixMeshAgentBin   = "/opt/tacticalmesh/meshagent"
 	defaultMacMeshSvcDir = "/usr/local/mesh_services"
 )
 
@@ -234,11 +237,16 @@ func New(logger *logrus.Logger, version string) *Agent {
 	case "darwin":
 		if trmm.FileExists(nixMeshAgentBin) {
 			MeshSysExe = nixMeshAgentBin
+		} else if trmm.FileExists(oldNixMeshAgentBin) {
+			MeshSysExe = oldNixMeshAgentBin
 		} else {
 			MeshSysExe = "/usr/local/mesh_services/meshagent/meshagent"
 		}
 	default:
 		MeshSysExe = nixMeshAgentBin
+		if !trmm.FileExists(nixMeshAgentBin) && trmm.FileExists(oldNixMeshAgentBin) {
+			MeshSysExe = oldNixMeshAgentBin
+		}
 	}
 
 	svcConf := &service.Config{
@@ -1328,9 +1336,9 @@ func (a *Agent) deleteProtectedAgentPaths() []string {
 	case "windows":
 		paths = []string{a.ProgramDir}
 	case "darwin":
-		paths = []string{nixAgentBin, etcConfig, macPlistPath}
+		paths = []string{nixAgentBin, etcConfig, macPlistPath, oldEtcConfig}
 	default:
-		paths = []string{etcConfig}
+		paths = []string{etcConfig, oldEtcConfig}
 	}
 	if self, err := os.Executable(); err == nil {
 		if resolved, rerr := filepath.EvalSymlinks(self); rerr == nil {
