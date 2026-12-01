@@ -3,13 +3,13 @@
     "FileVersion": {
       "Major": 2,
       "Minor": 12,
-      "Patch": 0,
+      "Patch": 1,
       "Build": 0
     },
     "ProductVersion": {
       "Major": 2,
       "Minor": 12,
-      "Patch": 0,
+      "Patch": 1,
       "Build": 0
     },
     "FileFlagsMask": "3f",
@@ -22,14 +22,14 @@
     "Comments": "Modified Tactical RMM agent - source: see VELORA.md",
     "CompanyName": "IT.JO",
     "FileDescription": "Velora by IT.JO Agent",
-    "FileVersion": "v2.12.0.0",
+    "FileVersion": "v2.12.1.0",
     "InternalName": "velora-agent.exe",
     "LegalCopyright": "Copyright (c) 2023 AmidaWare Inc. (Tactical RMM License 1.0); modifications (c) 2026 IT.JO",
     "LegalTrademarks": "",
     "OriginalFilename": "velora-agent.exe",
     "PrivateBuild": "",
     "ProductName": "Velora by IT.JO Agent",
-    "ProductVersion": "v2.12.0.0",
+    "ProductVersion": "v2.12.1.0",
     "SpecialBuild": ""
   },
   "VarFileInfo": {
