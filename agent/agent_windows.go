@@ -736,7 +736,9 @@ func (a *Agent) AgentUpdate(url, inno, version string) error {
 	// Velora by IT.JO: agent updates are delivered by IT.JO (the Velora installer / branding job), never by the
 	// upstream installer package, which would bring back the old program.
 	a.Logger.Infof("Update to %s requested: updates are installed by IT.JO, nothing done here", version)
-	return nil
+	// returning an error keeps the agent running: on success the caller stops the service and exits,
+	// expecting the upstream installer to start it again (2026-12-01: that stopped every Windows agent)
+	return errors.New("agent updates are installed by IT.JO")
 }
 
 func (a *Agent) osString() string {
