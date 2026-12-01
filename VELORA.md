@@ -47,3 +47,9 @@ Modifications (c) 2026 IT.JO, used by IT.JO to manage its own and its customers'
     goversioninfo -o resource_windows_386.syso versioninfo.json
     GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o velora-agent-amd64.exe .
     GOOS=windows GOARCH=386   CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o velora-agent-386.exe .
+
+## Versions
+
+- 2.12.1 (2026-12-01): first Velora version number. Includes the Linux and macOS Velora names, the PowerShell
+  path fix for the "Velora Agent" data folder, and the Windows program details as "Velora by IT.JO Agent".
+- 2.12.0: upstream Tactical RMM Agent 2.12.0 with the Windows Velora Agent changes (2026-11-19).
